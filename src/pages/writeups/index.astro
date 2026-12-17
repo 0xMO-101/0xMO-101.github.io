@@ -3,10 +3,9 @@ import Layout from '../../layouts/Layout.astro';
 import WriteupCard from '../../components/WriteupCard.astro';
 import { getCollection } from 'astro:content';
 import { url } from '../../lib/paths';
+import { sortWriteupsByPath } from '../../data/writeup-order';
 
-const all = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const all = sortWriteupsByPath(await getCollection('writeups', ({ data }) => !data.draft));
 
 const platforms = [...new Set(all.map((w) => w.data.platform))].sort();
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
@@ -34,9 +33,10 @@ const indexData = all.map((w) => ({
     <h1>Fundamentals, documented in full.</h1>
     <p class="page-lede">
       Every note from my TryHackMe Fundamentals folder, published with the screenshots, GIFs and
-      recordings I collected along the way: networking, Windows and Linux systems, SOC operations,
-      firewalls, IDS, vulnerability scanning, cloud and malware analysis. The FlareVM note is still
-      a placeholder and is marked in progress.
+      recordings I collected along the way. The list follows the room sequence across TryHackMe's
+      Cyber Security 101 modules; Cloud Computing Fundamentals is from the earlier Pre Security path.
+      Only rooms documented in this archive are shown, so other path rooms are intentionally omitted.
+      The FlareVM note is still a placeholder and is marked in progress.
     </p>
     <dl class="head-stats mono">
       <div><dt>entries</dt><dd>{String(all.length).padStart(2, '0')}</dd></div>

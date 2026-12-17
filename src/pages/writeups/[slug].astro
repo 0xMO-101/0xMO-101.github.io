@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import Badge from '../../components/Badge.astro';
 import { fmtDate, isoDate, readingTime } from '../../lib/format';
 import { url } from '../../lib/paths';
+import { sortWriteupsByPath } from '../../data/writeup-order';
 
 export async function getStaticPaths() {
   const entries = await getCollection('writeups', ({ data }) => !data.draft);
@@ -14,9 +15,7 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { data } = entry;
 
-const all = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const all = sortWriteupsByPath(await getCollection('writeups', ({ data }) => !data.draft));
 const idx = all.findIndex((w) => w.id === entry.id);
 const newer = all[idx - 1];
 const older = all[idx + 1];
