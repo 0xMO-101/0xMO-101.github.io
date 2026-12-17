@@ -1,0 +1,65 @@
+---
+export interface Props {
+  status?: string;
+  label?: string;
+}
+const { status = 'ok', label } = Astro.props;
+const text = label ?? status.toUpperCase();
+---
+
+<span class:list={['badge', `badge--${status}`]}>
+  <span class="badge__dot" aria-hidden="true"></span>
+  {text}
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5ch;
+    padding: 0.18rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .badge__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge--ok,
+  .badge--documented,
+  .badge--solved,
+  .badge--shipped {
+    color: var(--mint);
+    border-color: rgba(91, 227, 176, 0.28);
+    background: rgba(91, 227, 176, 0.06);
+  }
+
+  .badge--building,
+  .badge--in-progress,
+  .badge--wip {
+    color: var(--caution);
+    border-color: rgba(240, 197, 106, 0.28);
+    background: rgba(240, 197, 106, 0.06);
+  }
+
+  .badge--planned,
+  .badge--retired,
+  .badge--archived {
+    color: var(--text-faint);
+  }
+
+  .badge--active {
+    color: var(--mint);
+    border-color: rgba(91, 227, 176, 0.28);
+    background: rgba(91, 227, 176, 0.06);
+  }
+</style>

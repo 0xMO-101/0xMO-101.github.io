@@ -1,0 +1,179 @@
+---
+import { SITE, NAV } from '../data/site';
+import { url } from '../lib/paths';
+
+const year = new Date().getFullYear();
+const socials = [
+  { label: 'github', href: SITE.github, external: true },
+  { label: 'linkedin', href: SITE.linkedin, external: true },
+  { label: 'email', href: `mailto:${SITE.email}`, external: false },
+  { label: 'rss', href: url('/rss.xml'), external: false },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <p class="mono footer-handle">{SITE.handle}</p>
+      <p class="footer-note">
+        Notes from a cybersecurity student learning blue team in public. Everything here comes from
+        university coursework, legal training platforms or my own isolated lab.
+      </p>
+      <p class="footer-note faint">
+        <span class="mono">status:</span> studying · building · sharing
+      </p>
+    </div>
+
+    <nav class="footer-col" aria-label="Site">
+      <p class="footer-heading">index</p>
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={url(item.href)}>
+                <span class="mono faint">{item.index}</span> {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer-col">
+      <p class="footer-heading">elsewhere</p>
+      <ul>
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} {...s.external ? { target: '_blank', rel: 'me noopener' } : {}}>
+                {s.label} {s.external && <span class="arrow">↗</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="footer-col footer-meta">
+      <p class="footer-heading">colophon</p>
+      <p class="footer-note">
+        Built with Astro and Markdown. Typeset in IBM Plex Sans and Plex Mono. No trackers, no
+        cookies, no analytics.
+      </p>
+      <p class="footer-note faint mono">
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap footer-bottom">
+    <p class="mono faint">© {year} {SITE.author} · content CC BY-NC 4.0</p>
+    <p class="mono faint">
+      <span class="prompt">$</span> built to learn in public <span class="cursor" aria-hidden="true"></span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 5rem;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, transparent, rgba(10, 18, 22, 0.7));
+    padding-top: 3.2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr 0.8fr 1.2fr;
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .footer-handle {
+    font-size: 1rem;
+    color: var(--mint);
+    margin-bottom: 0.8rem;
+  }
+
+  .footer-note {
+    font-size: 0.86rem;
+    color: var(--text-dim);
+    max-width: 36ch;
+    line-height: 1.7;
+  }
+
+  .footer-note + .footer-note {
+    margin-top: 0.8rem;
+  }
+
+  .footer-note a {
+    color: var(--text-dim);
+    transition: color 0.16s ease;
+  }
+
+  .footer-note a:hover {
+    color: var(--mint);
+  }
+
+  .footer-heading {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .footer-col a {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--text-dim);
+    transition: color 0.16s ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--mint);
+  }
+
+  .arrow {
+    color: var(--text-faint);
+    font-size: 0.75em;
+  }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 1.2rem 2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.74rem;
+  }
+
+  .prompt {
+    color: var(--mint-deep);
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-bottom {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+  }
+</style>

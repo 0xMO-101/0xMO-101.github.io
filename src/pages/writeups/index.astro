@@ -1,0 +1,382 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/paths';
+
+const all = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const platforms = [...new Set(all.map((w) => w.data.platform))].sort();
+const categories = [...new Set(all.map((w) => w.data.category))].sort();
+const difficulties = ['Easy', 'Medium', 'Hard', 'Insane'];
+
+// Serialise the fields the client filter needs.
+const indexData = all.map((w) => ({
+  id: w.id,
+  platform: w.data.platform,
+  category: w.data.category,
+  difficulty: w.data.difficulty,
+  os: w.data.os,
+  status: w.data.status,
+  tags: w.data.tags,
+  text: `${w.data.title} ${w.data.summary} ${w.data.tags.join(' ')}`.toLowerCase(),
+}));
+---
+
+<Layout
+  title="Writeups"
+  description="Mohamed Amr's TryHackMe Fundamentals archive: networking, Windows and Linux systems, SOC operations, firewalls, IDS, vulnerability scanning, cloud and malware analysis notes with screenshots and recordings."
+>
+  <section class="page-head wrap">
+    <p class="eyebrow">writeups</p>
+    <h1>Fundamentals, documented in full.</h1>
+    <p class="page-lede">
+      Every note from my TryHackMe Fundamentals folder, published with the screenshots, GIFs and
+      recordings I collected along the way: networking, Windows and Linux systems, SOC operations,
+      firewalls, IDS, vulnerability scanning, cloud and malware analysis. The FlareVM note is still
+      a placeholder and is marked in progress.
+    </p>
+    <dl class="head-stats mono">
+      <div><dt>entries</dt><dd>{String(all.length).padStart(2, '0')}</dd></div>
+      <div><dt>platforms</dt><dd>{String(platforms.length).padStart(2, '0')}</dd></div>
+      <div><dt>in progress</dt><dd>{String(all.filter((w) => w.data.status === 'in-progress').length).padStart(2, '0')}</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap filter-bar" aria-label="Filter writeups">
+    <div class="filter-row">
+      <label class="field">
+        <span class="mono field__label">search</span>
+        <input type="search" placeholder="dhcp, kerberos, event id, snort…" data-search />
+      </label>
+
+      <label class="field">
+        <span class="mono field__label">platform</span>
+        <select data-filter="platform">
+          <option value="">all</option>
+          {platforms.map((p) => <option value={p}>{p}</option>)}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="mono field__label">category</span>
+        <select data-filter="category">
+          <option value="">all</option>
+          {categories.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="mono field__label">difficulty</span>
+        <select data-filter="difficulty">
+          <option value="">all</option>
+          {difficulties.map((d) => <option value={d}>{d}</option>)}
+        </select>
+      </label>
+
+      <button class="reset mono" type="button" data-reset hidden>× reset</button>
+    </div>
+
+    <p class="filter-count mono" data-count aria-live="polite">{all.length} entries</p>
+  </section>
+
+  <section class="wrap">
+    <div class="writeup-grid" data-results>
+      {all.map((entry, i) => <WriteupCard entry={entry} index={i + 1} />)}
+    </div>
+
+    <div class="empty" data-empty hidden>
+      <p class="mono">// no writeups match that filter</p>
+      <p>Try clearing the search or choosing a different platform.</p>
+      <button class="btn" type="button" data-reset>Clear filters</button>
+    </div>
+  </section>
+
+  <section class="wrap notes-strip">
+    <p class="mono faint">note</p>
+    <p>
+      Everything here is from a legal training platform or my own isolated lab. The writeups are my
+      study notes for the rooms; the FlareVM note is still incomplete and labelled in progress.
+    </p>
+  </section>
+</Layout>
+
+<script type="application/json" id="writeup-index" set:html={JSON.stringify(indexData)}></script>
+
+<script>
+  const dataEl = document.getElementById('writeup-index');
+  const results = document.querySelector('[data-results]') as HTMLElement | null;
+  const emptyState = document.querySelector('[data-empty]') as HTMLElement | null;
+  const countEl = document.querySelector('[data-count]') as HTMLElement | null;
+
+  if (dataEl && results && emptyState) {
+    type Row = {
+      id: string;
+      platform: string;
+      category: string;
+      difficulty: string;
+      os: string;
+      status: string;
+      tags: string[];
+      text: string;
+    };
+    const rows: Row[] = JSON.parse(dataEl.textContent || '[]');
+    const cards = Array.from(results.children) as HTMLElement[];
+    const search = document.querySelector('[data-search]') as HTMLInputElement;
+    const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('[data-filter]'));
+    const resets = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-reset]'));
+
+    const apply = () => {
+      const term = search.value.trim().toLowerCase();
+      const active = Object.fromEntries(selects.map((s) => [s.dataset.filter, s.value]));
+      let shown = 0;
+
+      rows.forEach((row, i) => {
+        const card = cards[i];
+        if (!card) return;
+        const ok =
+          (!term || row.text.includes(term)) &&
+          (!active.platform || row.platform === active.platform) &&
+          (!active.category || row.category === active.category) &&
+          (!active.difficulty || row.difficulty === active.difficulty);
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+
+      emptyState.hidden = shown > 0;
+      if (countEl) countEl.textContent = `${shown} of ${rows.length} entries`;
+      const dirty = term !== '' || Object.values(active).some(Boolean);
+      resets.forEach((b) => (b.hidden = !dirty));
+    };
+
+    const reset = () => {
+      search.value = '';
+      selects.forEach((s) => (s.value = ''));
+      apply();
+    };
+
+    search.addEventListener('input', apply);
+    selects.forEach((s) => s.addEventListener('change', apply));
+    resets.forEach((b) => b.addEventListener('click', reset));
+
+    // Honour ?category= and ?tag= links from the home page, tag chips or elsewhere.
+    const params = new URLSearchParams(location.search);
+    const initial = params.get('category');
+    if (initial) {
+      const match = selects.find((s) => s.dataset.filter === 'category');
+      if (match) match.value = initial;
+    }
+    const initialTag = params.get('tag');
+    if (initialTag) search.value = initialTag;
+    if (initial || initialTag) apply();
+  }
+</script>
+
+<style>
+  .page-head {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem;
+  }
+
+  .page-head h1 {
+    max-width: 22ch;
+    margin-top: 0.8rem;
+  }
+
+  .page-lede {
+    margin-top: 1.1rem;
+    max-width: 60ch;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .head-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line);
+    max-width: 520px;
+  }
+
+  .head-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .head-stats dt {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    order: 2;
+    margin-top: 0.25rem;
+  }
+
+  .head-stats dd {
+    font-size: 1.3rem;
+    color: var(--mint);
+    order: 1;
+  }
+
+  .filter-bar {
+    position: sticky;
+    top: 64px;
+    z-index: 40;
+    padding-block: 0.9rem;
+    margin-bottom: 1.6rem;
+    background: color-mix(in srgb, var(--void) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: end;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .field input,
+  .field select {
+    appearance: none;
+    height: 34px;
+    padding: 0 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+    transition: border-color 0.16s ease;
+  }
+
+  .field select {
+    padding-right: 1.9rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-faint) 50%),
+      linear-gradient(135deg, var(--text-faint) 50%, transparent 50%);
+    background-position:
+      calc(100% - 12px) 15px,
+      calc(100% - 7px) 15px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--mint-deep);
+  }
+
+  .field input {
+    width: 220px;
+  }
+
+  .field input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .reset {
+    height: 34px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .reset:hover {
+    color: var(--alert);
+    border-color: rgba(255, 125, 92, 0.4);
+  }
+
+  .filter-count {
+    margin-top: 0.6rem;
+    font-size: 0.68rem;
+    color: var(--text-faint);
+  }
+
+  .writeup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+
+  .writeup-grid > [hidden] {
+    display: none;
+  }
+
+  .empty {
+    padding: 4rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .empty p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+
+  .empty p:first-child {
+    color: var(--mint-deep);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty .btn {
+    margin-top: 1.2rem;
+  }
+
+  .notes-strip {
+    display: flex;
+    gap: 1.5rem;
+    align-items: baseline;
+    margin-top: 3.5rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.84rem;
+    color: var(--text-dim);
+    max-width: 900px;
+  }
+
+  .notes-strip .faint {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 720px) {
+    .filter-bar {
+      position: static;
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    .field {
+      flex: 1 1 140px;
+    }
+
+    .notes-strip {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+</style>

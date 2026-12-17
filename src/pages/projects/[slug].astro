@@ -1,0 +1,293 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { url } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { data } = entry;
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const idx = all.findIndex((p) => p.id === entry.id);
+const next = all[(idx + 1) % all.length];
+
+const toc = headings.filter((h) => h.depth === 2);
+
+const statusLabel: Record<string, string> = {
+  active: 'active',
+  shipped: 'shipped',
+  archived: 'archived',
+  wip: 'in progress',
+};
+---
+
+<Layout title={data.title} description={data.summary} type="article">
+  <article class="wrap proj">
+    <a class="back mono" href={url('/projects/')}>← all projects</a>
+
+    <header class="proj-head">
+      <div class="proj-head__meta mono">
+        <span class:list={['dot', `dot--${data.status}`]} aria-hidden="true"></span>
+        <span>{statusLabel[data.status]}</span>
+        <span class="faint">/</span>
+        <span>{data.year}</span>
+      </div>
+
+      <h1>{data.title}</h1>
+      <p class="proj-summary">{data.summary}</p>
+
+      <div class="proj-links">
+        {data.repo && (
+          <a class="btn btn--primary" href={data.repo} target="_blank" rel="noopener">
+            View source <span class="arrow">↗</span>
+          </a>
+        )}
+        {data.demo && (
+          <a class="btn" href={data.demo} target="_blank" rel="noopener">
+            Live demo ↗
+          </a>
+        )}
+        {!data.repo && <span class="chip">source on request</span>}
+      </div>
+    </header>
+
+    <div class="proj-layout">
+      <div class="proj-body">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="proj-aside">
+        <div class="aside-block">
+          <p class="aside-title mono">stack</p>
+          <ul class="stack-list mono">
+            {data.stack.map((tech) => <li>{tech}</li>)}
+          </ul>
+        </div>
+
+        {
+          toc.length > 1 && (
+            <nav class="aside-block toc" aria-label="On this page">
+              <p class="aside-title mono">sections</p>
+              <ul>
+                {toc.map((h) => (
+                  <li><a href={`#${h.slug}`}>{h.text}</a></li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+
+        {
+          data.tags.length > 0 && (
+            <div class="aside-block">
+              <p class="aside-title mono">topics</p>
+              <div class="tagrow">
+                {data.tags.map((tag) => <span class="chip">{tag}</span>)}
+              </div>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      next && next.id !== entry.id && (
+        <nav class="proj-next" aria-label="Next project">
+          <a href={url(`/projects/${next.id}/`)}>
+            <span class="mono faint">next project →</span>
+            <span class="proj-next__title">{next.data.title}</span>
+            <span class="proj-next__summary">{next.data.summary}</span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .proj {
+    padding-top: 2.5rem;
+  }
+
+  .back {
+    font-size: 0.74rem;
+    color: var(--text-faint);
+    transition: color 0.16s ease;
+  }
+
+  .back:hover {
+    color: var(--mint);
+  }
+
+  .proj-head {
+    max-width: 880px;
+    padding-block: 1.6rem 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .proj-head__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+  }
+
+  .dot--active {
+    background: var(--mint);
+    box-shadow: 0 0 0 3px rgba(91, 227, 176, 0.14);
+  }
+
+  .dot--shipped {
+    background: var(--info);
+  }
+
+  .dot--wip {
+    background: var(--caution);
+  }
+
+  .proj-head h1 {
+    margin-top: 0.9rem;
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+    max-width: 24ch;
+  }
+
+  .proj-summary {
+    margin-top: 1rem;
+    max-width: 68ch;
+    color: var(--text-dim);
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+
+  .proj-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+
+  .proj-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-top: 2.5rem;
+  }
+
+  .proj-body {
+    min-width: 0;
+  }
+
+  .proj-aside {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    display: grid;
+    gap: 1.7rem;
+  }
+
+  .aside-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stack-list {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .stack-list li::before {
+    content: '›';
+    color: var(--mint-deep);
+    margin-right: 0.7ch;
+  }
+
+  .toc ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .toc a {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    transition: color 0.16s ease;
+  }
+
+  .toc a:hover {
+    color: var(--mint);
+  }
+
+  .proj-next {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .proj-next a {
+    display: block;
+    max-width: 620px;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .proj-next a:hover {
+    border-color: var(--line-strong);
+    background: var(--panel);
+  }
+
+  .proj-next .faint {
+    font-size: 0.66rem;
+  }
+
+  .proj-next__title {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .proj-next__summary {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 980px) {
+    .proj-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .proj-aside {
+      position: static;
+      order: -1;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

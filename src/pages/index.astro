@@ -1,0 +1,750 @@
+---
+import Layout from '../layouts/Layout.astro';
+import WriteupCard from '../components/WriteupCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../lib/paths';
+import { SITE } from '../data/site';
+import { DOMAINS } from '../data/profile';
+
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
+const kb = (await getCollection('kb', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 3);
+const latest = writeups.slice(0, 4);
+const latestForTerm = writeups.slice(0, 2).map((w) => ({
+  date: w.data.date.toISOString().slice(0, 10),
+  title: w.data.title.length > 20 ? `${w.data.title.slice(0, 19)}…` : w.data.title,
+}));
+
+const stats = [
+  { value: String(writeups.length).padStart(2, '0'), label: 'writeups' },
+  { value: String(projects.length).padStart(2, '0'), label: 'projects' },
+  { value: String(labs.length).padStart(2, '0'), label: 'labs' },
+  { value: String(kb.length).padStart(2, '0'), label: 'kb notes' },
+];
+
+const now = [
+  { label: 'studying', value: 'B.Sc. Cybersecurity at AOU · TryHackMe SOC Level 1' },
+  { label: 'building', value: 'DetectCheck — SIEM detection & telemetry validation' },
+  { label: 'practising', value: 'VirtualBox home lab · Wazuh, Sysmon, Event Logs' },
+  { label: 'writing', value: 'Fundamentals writeups + Knowledge Base summaries' },
+];
+---
+
+<Layout description={SITE.description}>
+  <!-- ============================ HERO ============================ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-path mono">
+          <span class="dim">~/</span>portfolio <span class="sep">/</span> cybersecurity-student
+          <span class="sep">/</span> 2026
+        </p>
+
+        <h1 class="hero-title">
+          I break my own lab, then write down <span class="hero-em">what the telemetry says</span>.
+        </h1>
+
+        <p class="hero-lede">
+          I'm {SITE.author}, a fourth-year cybersecurity student at Arab Open University (graduating
+          2027). This is where I publish my TryHackMe Fundamentals notes, home-lab experiments and
+          the projects I'm building toward a SOC / network security role.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary" href={url('/writeups/')}>
+            Read the writeups <span class="arrow">→</span>
+          </a>
+          <a class="btn" href={url('/skills/')}>Explore skills</a>
+        </div>
+
+        <dl class="hero-stats">
+          {
+            stats.map((s) => (
+              <div class="hero-stat">
+                <dt class="mono">{s.label}</dt>
+                <dd class="mono">{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="hero-term">
+        <div class="term ticked">
+          <div class="term__bar">
+            <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term__title mono">mohamed@0xmo-101 — zsh — 80×24</span>
+          </div>
+          <div class="term__body" aria-label="Terminal showing a session summary">
+            <div><span class="p">❯</span> <span class="v">whoami</span></div>
+            <div class="dim">mohamed amr · cybersecurity student · AOU '27</div>
+            <div class="gap"></div>
+            <div><span class="p">❯</span> <span class="v">cat ./focus.txt</span></div>
+            <div class="dim">networking · systems · monitoring &amp; siem</div>
+            <div class="gap"></div>
+            <div><span class="p">❯</span> <span class="v">cat ./now.txt</span></div>
+            <div><span class="warn">[~]</span> project ............ <span class="warn">DetectCheck (in progress)</span></div>
+            <div><span class="warn">[~]</span> study .............. <span class="warn">TryHackMe SOC Level 1</span></div>
+            <div><span class="ok">[+]</span> home lab ........... <span class="ok">VirtualBox · Wazuh VMs</span></div>
+            <div><span class="err">[-]</span> credentials ........ <span class="err">only claimed when earned</span></div>
+            <div class="gap"></div>
+            <div><span class="p">❯</span> <span class="v">tail -n 2 ./writeups.log</span></div>
+            {
+              latestForTerm.map((w) => (
+                <div><span class="c">{w.date}</span> {w.title} <span class="ok">logged</span></div>
+              ))
+            }
+            <div class="gap"></div>
+            <div><span class="p">❯</span> <span class="cursor" aria-hidden="true"></span></div>
+          </div>
+        </div>
+
+        <p class="hero-term__note mono">
+          <span class="mint">//</span> counts and latest entries are generated from the markdown in this repo
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ NOW ============================ -->
+  <section class="wrap now-strip" aria-labelledby="now-title">
+    <div class="now-strip__label">
+      <h2 id="now-title" class="mono">currently</h2>
+      <span class="now-strip__line" aria-hidden="true"></span>
+    </div>
+    <ul class="now-list">
+      {
+        now.map((item) => (
+          <li>
+            <span class="mono now-list__key">{item.label}</span>
+            <span class="now-list__val">{item.value}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- ============================ DOMAINS ============================ -->
+  <section class="wrap section" aria-labelledby="domains-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">interests &amp; domains</p>
+        <h2 id="domains-title">Areas I'm studying and practising</h2>
+      </div>
+      <p>
+        Blue-team fundamentals across networking, systems and monitoring, plus the tooling I use to
+        inspect traffic and findings.
+      </p>
+      <a class="link-arrow" href={url('/skills/')}>all skills →</a>
+    </div>
+
+    <div class="domain-grid">
+      {
+        DOMAINS.map((domain, i) => (
+          <article class="domain-card panel">
+            <div class="domain-card__head">
+              <span class="domain-card__icon mono" aria-hidden="true">{domain.icon}</span>
+              <span class="mono domain-card__num">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3>{domain.title}</h3>
+            <p>{domain.description}</p>
+            <ul class="domain-card__links">
+              {domain.links.map((link) => (
+                <li>
+                  <a href={url(link.href)}>{link.label} <span aria-hidden="true">→</span></a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ============================ PROJECTS ============================ -->
+  <section class="wrap section" aria-labelledby="projects-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">built &amp; building</p>
+        <h2 id="projects-title">Projects</h2>
+      </div>
+      <p>
+        University work and personal tools. In-progress projects stay labelled that way until they
+        are finished.
+      </p>
+      <a class="link-arrow" href={url('/projects/')}>all projects →</a>
+    </div>
+
+    <div class="project-grid">
+      {featuredProjects.map((entry) => <ProjectCard entry={entry} />)}
+    </div>
+  </section>
+
+  <!-- ============================ WRITEUPS ============================ -->
+  <section class="wrap section" aria-labelledby="writeups-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">from the fundamentals archive</p>
+        <h2 id="writeups-title">Latest writeups</h2>
+      </div>
+      <p>
+        Every note from my TryHackMe Fundamentals folder — with screenshots, GIFs and screen
+        recordings — published so it can be read and searched.
+      </p>
+      <a class="link-arrow" href={url('/writeups/')}>all writeups →</a>
+    </div>
+
+    <div class="writeup-grid">
+      {latest.map((entry, i) => <WriteupCard entry={entry} index={i + 1} />)}
+    </div>
+  </section>
+
+  <!-- ============================ KNOWLEDGE BASE ============================ -->
+  <section class="wrap section" aria-labelledby="kb-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">revision notes</p>
+        <h2 id="kb-title">Knowledge Base</h2>
+      </div>
+      <p>
+        Short summaries distilled from the full writeups: the tables, definitions and checklists I
+        come back to when revising.
+      </p>
+      <a class="link-arrow" href={url('/knowledge-base/')}>open knowledge base →</a>
+    </div>
+
+    <ul class="kb-list">
+      {
+        kb.slice(0, 4).map((entry, i) => (
+          <li class="kb-item panel">
+            <a href={url(`/knowledge-base/${entry.id}/`)}>
+              <span class="mono kb-item__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="kb-item__body">
+                <span class="mono kb-item__cat">{entry.data.category}</span>
+                <span class="kb-item__title">{entry.data.title}</span>
+                <span class="kb-item__summary">{entry.data.summary}</span>
+              </span>
+              <span class="kb-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- ============================ LAB CALLOUT ============================ -->
+  <section class="wrap section" aria-labelledby="lab-title">
+    <div class="lab-callout panel ticked">
+      <div class="lab-callout__main">
+        <p class="eyebrow">labs</p>
+        <h2 id="lab-title">Practical experiments, one lab notebook</h2>
+        <p class="lab-callout__lede">
+          Home-lab work and room practicals: Wireshark traffic analysis, firewall and Snort rule
+          practice, an OpenVAS scan, CAPA/REMnux static analysis and the DetectCheck validation lab
+          that is still being built.
+        </p>
+        <a class="btn" href={url('/labs/')}>Open the lab notes <span class="arrow">→</span></a>
+      </div>
+
+      <ul class="lab-modules">
+        {
+          labs.map((lab) => (
+            <li>
+              <a href={url(`/labs/#${lab.data.id.toLowerCase()}`)}>
+                <span class="mono lab-modules__id">{lab.data.id}</span>
+                <span class="lab-modules__title">{lab.data.title.replace(/^Lab \d+ — /, '')}</span>
+                <span class="mono lab-modules__meta">{lab.data.status === 'building' ? 'building' : lab.data.difficulty}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACT ============================ -->
+  <section class="wrap section" aria-labelledby="contact-title">
+    <div class="contact">
+      <p class="eyebrow">contact</p>
+      <h2 id="contact-title">Looking for an internship in network operations, system security or SOC work.</h2>
+      <p class="contact__lede">
+        If you're hiring, or you want to point out a mistake in a writeup, email is best. I'm happy
+        to explain how I worked through any of the notes or labs here.
+      </p>
+      <div class="contact__actions">
+        <a class="btn btn--primary" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <a class="btn" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn" href={SITE.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* ---------------- hero ---------------- */
+  .hero {
+    padding-block: clamp(2.5rem, 6vw, 5rem) 3rem;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .hero-path {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    margin-bottom: 1.4rem;
+    letter-spacing: 0.01em;
+  }
+
+  .hero-path .sep {
+    color: var(--mint-deep);
+    margin-inline: 0.3ch;
+  }
+
+  .hero-title {
+    font-size: clamp(2.3rem, 4.9vw, 3.55rem);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    max-width: 20ch;
+  }
+
+  .hero-em {
+    color: var(--mint);
+    font-weight: 600;
+  }
+
+  .hero-lede {
+    margin-top: 1.5rem;
+    font-size: 1.02rem;
+    line-height: 1.72;
+    color: var(--text-dim);
+    max-width: 54ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 1.5rem;
+    margin-top: 2.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    max-width: 500px;
+  }
+
+  .hero-stat dt {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    order: 2;
+  }
+
+  .hero-stat dd {
+    font-size: 1.5rem;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+    order: 1;
+  }
+
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-term__note {
+    margin-top: 0.9rem;
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    text-align: right;
+  }
+
+  .term__body .dim {
+    color: var(--text-dim);
+  }
+
+  .term__body .gap {
+    height: 0.55rem;
+  }
+
+  /* ---------------- currently ---------------- */
+  .now-strip {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: start;
+    gap: 2rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(91, 227, 176, 0.03), transparent 60%);
+  }
+
+  .now-strip__label {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .now-strip__label h2 {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 500;
+  }
+
+  .now-strip__line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .now-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 2rem;
+  }
+
+  .now-list li {
+    display: flex;
+    gap: 0.9ch;
+    align-items: baseline;
+    font-size: 0.84rem;
+    min-width: 0;
+  }
+
+  .now-list__key {
+    font-size: 0.68rem;
+    color: var(--mint-deep);
+    min-width: 8ch;
+  }
+
+  .now-list__val {
+    color: var(--text-dim);
+  }
+
+  /* ---------------- sections ---------------- */
+  .section {
+    padding-top: 4rem;
+  }
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+
+  .domain-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem 1.4rem 1.25rem;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .domain-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .domain-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+  }
+
+  .domain-card__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(91, 227, 176, 0.3);
+    border-radius: var(--radius);
+    background: rgba(91, 227, 176, 0.06);
+    color: var(--mint);
+    font-size: 0.9rem;
+  }
+
+  .domain-card__num {
+    font-size: 0.64rem;
+    color: var(--text-faint);
+  }
+
+  .domain-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .domain-card p {
+    font-size: 0.86rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .domain-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .domain-card__links a {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--mint);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.16s ease;
+  }
+
+  .domain-card__links a:hover {
+    border-color: var(--mint-deep);
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+
+  .writeup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ---------------- knowledge base ---------------- */
+  .kb-list {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .kb-item {
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .kb-item:hover {
+    border-color: var(--line-strong);
+    background: var(--panel-2);
+  }
+
+  .kb-item a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 1.5rem;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1rem 1.15rem;
+  }
+
+  .kb-item__num {
+    font-size: 0.68rem;
+    color: var(--text-faint);
+  }
+
+  .kb-item__cat {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mint-deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .kb-item__title {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .kb-item:hover .kb-item__title {
+    color: var(--mint);
+  }
+
+  .kb-item__summary {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 80ch;
+  }
+
+  .kb-item__arrow {
+    color: var(--text-faint);
+    transition: transform 0.16s ease, color 0.16s ease;
+  }
+
+  .kb-item:hover .kb-item__arrow {
+    color: var(--mint);
+    transform: translateX(3px);
+  }
+
+  /* ---------------- lab callout ---------------- */
+  .lab-callout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+  }
+
+  .lab-callout__lede {
+    color: var(--text-dim);
+    font-size: 0.94rem;
+    margin-block: 0.9rem 1.5rem;
+    max-width: 48ch;
+  }
+
+  .lab-modules {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .lab-modules a {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.72rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.16s ease, padding-left 0.16s ease;
+  }
+
+  .lab-modules li:first-child a {
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-modules a:hover {
+    background: rgba(91, 227, 176, 0.045);
+    padding-left: 0.7rem;
+  }
+
+  .lab-modules__id {
+    font-size: 0.68rem;
+    color: var(--mint-deep);
+  }
+
+  .lab-modules__title {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .lab-modules__meta {
+    font-size: 0.66rem;
+    color: var(--text-faint);
+  }
+
+  /* ---------------- contact ---------------- */
+  .contact {
+    position: relative;
+    padding: clamp(2rem, 4vw, 3.2rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(ellipse 70% 120% at 0% 0%, rgba(91, 227, 176, 0.09), transparent 60%),
+      var(--panel);
+    overflow: hidden;
+  }
+
+  .contact::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, rgba(35, 53, 63, 0.25) 1px, transparent 1px);
+    background-size: 46px 100%;
+    mask-image: linear-gradient(to left, #000, transparent 55%);
+    pointer-events: none;
+  }
+
+  .contact > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .contact h2 {
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    max-width: 30ch;
+    margin-top: 0.7rem;
+  }
+
+  .contact__lede {
+    margin-top: 0.9rem;
+    color: var(--text-dim);
+    font-size: 0.94rem;
+    max-width: 56ch;
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 980px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .hero-title {
+      max-width: 26ch;
+    }
+
+    .hero-term__note {
+      text-align: left;
+    }
+
+    .now-strip {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    .now-strip__line {
+      display: none;
+    }
+
+    .lab-callout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-stats {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.2rem;
+    }
+
+    .now-list {
+      grid-template-columns: 1fr;
+    }
+
+    .kb-item a {
+      grid-template-columns: 2rem 1fr;
+    }
+
+    .kb-item__arrow {
+      display: none;
+    }
+  }
+</style>

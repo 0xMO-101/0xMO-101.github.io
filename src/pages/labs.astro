@@ -1,0 +1,465 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Badge from '../components/Badge.astro';
+
+const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(
+  labs.map(async (lab) => ({ lab, ...(await render(lab)) }))
+);
+
+const detectionCount = labs.reduce((n, l) => n + l.data.detection.length, 0);
+const toolCount = new Set(labs.flatMap((l) => l.data.tools)).size;
+const documentedCount = labs.filter((l) => l.data.status === 'documented').length;
+const buildingCount = labs.filter((l) => l.data.status === 'building').length;
+---
+
+<Layout
+  title="Labs"
+  description="Practical experiments and home-lab notes from Mohamed Amr: Wireshark traffic analysis, firewall and Snort rule practice, OpenVAS scanning, CAPA and REMnux static analysis, and the DetectCheck validation lab (building)."
+>
+  <section class="wrap lab-head">
+    <p class="eyebrow">labs</p>
+    <h1>Practical experiments, written up as lab notes.</h1>
+    <p class="lab-lede">
+      Self-paced room practicals and my own VirtualBox lab, documented the way I want to remember
+      them: what I set out to do, what I used, what telemetry to expect, and what I learned along
+      the way. The DetectCheck validation lab is still being built and is labelled as such.
+    </p>
+
+    <dl class="lab-stats mono">
+      <div><dt>lab notes</dt><dd>{String(labs.length).padStart(2, '0')}</dd></div>
+      <div><dt>documented</dt><dd>{String(documentedCount).padStart(2, '0')}</dd></div>
+      <div><dt>building</dt><dd>{String(buildingCount).padStart(2, '0')}</dd></div>
+      <div><dt>tools covered</dt><dd>{String(toolCount).padStart(2, '0')}</dd></div>
+      <div><dt>detection notes</dt><dd>{String(detectionCount).padStart(2, '0')}</dd></div>
+    </dl>
+  </section>
+
+  <!-- lab index -->
+  <nav class="wrap lab-index" aria-label="Lab notes">
+    {
+      labs.map((lab, i) => (
+        <a href={`#${lab.data.id.toLowerCase()}`}>
+          <span class="mono lab-index__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="lab-index__title">{lab.data.title.replace(/^Lab \d+ — /, '')}</span>
+          <span class="mono lab-index__meta">
+            {lab.data.status === 'building' ? 'building' : lab.data.difficulty} · {lab.data.time}
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <!-- lab notes -->
+  {
+    rendered.map(({ lab, Content }) => (
+      <article class="wrap lab-module" id={lab.data.id.toLowerCase()}>
+        <header class="lab-module__head">
+          <div class="lab-module__row">
+            <span class="mono lab-module__id">{lab.data.id}</span>
+            <Badge status={lab.data.status} />
+            <span class="mono faint lab-module__time">{lab.data.time}</span>
+          </div>
+          <h2>{lab.data.title.replace(/^Lab \d+ — /, '')}</h2>
+          <p class="lab-module__summary">{lab.data.summary}</p>
+
+          <dl class="lab-module__facts mono">
+            <div>
+              <dt>level</dt>
+              <dd>{lab.data.difficulty}</dd>
+            </div>
+            <div>
+              <dt>environment</dt>
+              <dd>{lab.data.os}</dd>
+            </div>
+            <div>
+              <dt>focus</dt>
+              <dd>{lab.data.focus.join(' · ')}</dd>
+            </div>
+          </dl>
+        </header>
+
+        <div class="lab-module__layout">
+          <div class="lab-module__main">
+            {
+              lab.data.objectives.length > 0 && (
+                <section class="objectives">
+                  <p class="mini-title mono">objectives</p>
+                  <ol>
+                    {lab.data.objectives.map((objective, j) => (
+                      <li>
+                        <span class="mono objectives__num">{String(j + 1).padStart(2, '0')}</span>
+                        {objective}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )
+            }
+
+            <div class="prose">
+              <Content />
+            </div>
+          </div>
+
+          <aside class="lab-module__aside">
+            {
+              lab.data.detection.length > 0 && (
+                <div class="detections">
+                  <p class="mini-title mono">telemetry to confirm</p>
+                  <ul>
+                    {lab.data.detection.map((d) => (
+                      <li>
+                        <p class="detections__signal">{d.signal}</p>
+                        <p class="mono detections__source">{d.source}</p>
+                        <p class="detections__note">{d.note}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+
+            {
+              lab.data.tools.length > 0 && (
+                <div class="aside-block">
+                  <p class="mini-title mono">tooling</p>
+                  <ul class="tool-list mono">
+                    {lab.data.tools.map((tool) => <li>{tool}</li>)}
+                  </ul>
+                </div>
+              )
+            }
+
+            {
+              lab.data.services.length > 0 && (
+                <div class="aside-block">
+                  <p class="mini-title mono">services / components</p>
+                  <ul class="tool-list mono">
+                    {lab.data.services.map((service) => <li>{service}</li>)}
+                  </ul>
+                </div>
+              )
+            }
+          </aside>
+        </div>
+      </article>
+    ))
+  }
+
+  <section class="wrap lab-foot">
+    <div class="lab-foot__inner">
+      <p class="eyebrow">safety</p>
+      <h2>How I keep lab work contained</h2>
+      <ul class="safety mono">
+        <li><span class="mint">›</span> practice stays on training platforms or in my own isolated VirtualBox VMs</li>
+        <li><span class="mint">›</span> snapshots are taken before experiments so the lab can be restored</li>
+        <li><span class="mint">›</span> any malware-analysis sample stays inside a dedicated analysis VM</li>
+        <li><span class="mint">›</span> nothing is ever run against systems I am not authorised to test</li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lab-head {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem;
+  }
+
+  .lab-head h1 {
+    margin-top: 0.8rem;
+    max-width: 24ch;
+  }
+
+  .lab-lede {
+    margin-top: 1.1rem;
+    max-width: 66ch;
+    color: var(--text-dim);
+  }
+
+  .lab-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem 2.5rem;
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-stats dt {
+    order: 2;
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-top: 0.25rem;
+  }
+
+  .lab-stats dd {
+    order: 1;
+    font-size: 1.3rem;
+    color: var(--mint);
+  }
+
+  /* ---- index ---- */
+  .lab-index {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-index a {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.16s ease, padding-left 0.16s ease;
+  }
+
+  .lab-index a:hover {
+    background: rgba(91, 227, 176, 0.04);
+    padding-left: 0.8rem;
+  }
+
+  .lab-index__num {
+    font-size: 0.68rem;
+    color: var(--mint-deep);
+  }
+
+  .lab-index__title {
+    font-size: 0.95rem;
+  }
+
+  .lab-index__meta {
+    font-size: 0.66rem;
+    color: var(--text-faint);
+  }
+
+  /* ---- modules ---- */
+  .lab-module {
+    padding-top: 4.5rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .lab-module__head {
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lab-module__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .lab-module__id {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--mint);
+  }
+
+  .lab-module__time {
+    margin-left: auto;
+    font-size: 0.68rem;
+  }
+
+  .lab-module__head h2 {
+    margin-top: 0.9rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  }
+
+  .lab-module__summary {
+    margin-top: 0.8rem;
+    max-width: 68ch;
+    color: var(--text-dim);
+    font-size: 0.96rem;
+    line-height: 1.7;
+  }
+
+  .lab-module__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.72rem;
+  }
+
+  .lab-module__facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .lab-module__facts dt {
+    font-size: 0.58rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .lab-module__facts dd {
+    color: var(--text);
+  }
+
+  .lab-module__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-top: 2.2rem;
+  }
+
+  .lab-module__main {
+    min-width: 0;
+  }
+
+  .lab-module__aside {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    display: grid;
+    gap: 1.6rem;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+
+  .mini-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .objectives {
+    margin-bottom: 2rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .objectives ol {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .objectives li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .objectives__num {
+    font-size: 0.64rem;
+    color: var(--mint-deep);
+    padding-top: 0.2rem;
+  }
+
+  .detections ul {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .detections li {
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--line-strong);
+  }
+
+  .detections__signal {
+    font-size: 0.8rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .detections__source {
+    margin-top: 0.2rem;
+    font-size: 0.64rem;
+    color: var(--mint-deep);
+  }
+
+  .detections__note {
+    margin-top: 0.3rem;
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    line-height: 1.55;
+  }
+
+  .tool-list {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+  }
+
+  .tool-list li::before {
+    content: '›';
+    color: var(--mint-deep);
+    margin-right: 0.6ch;
+  }
+
+  /* ---- foot ---- */
+  .lab-foot {
+    margin-top: 4rem;
+  }
+
+  .lab-foot__inner {
+    padding: clamp(1.6rem, 3vw, 2.4rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+
+  .lab-foot h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  }
+
+  .safety {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1.2rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 980px) {
+    .lab-module__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .lab-module__aside {
+      position: static;
+      max-height: none;
+      order: -1;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .lab-index a {
+      grid-template-columns: 2rem 1fr;
+    }
+
+    .lab-index__meta {
+      grid-column: 2;
+    }
+  }
+</style>

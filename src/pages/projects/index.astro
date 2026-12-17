@@ -1,0 +1,202 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/paths';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const allTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
+
+const statusOrder = ['active', 'shipped', 'wip', 'archived'];
+const groups = statusOrder
+  .map((status) => ({
+    status,
+    items: projects.filter((p) => p.data.status === status),
+  }))
+  .filter((g) => g.items.length > 0);
+
+const statusMeta: Record<string, { title: string; note: string }> = {
+  active: { title: 'Active', note: 'In use and still changing.' },
+  shipped: { title: 'Shipped', note: 'Finished and in use.' },
+  wip: { title: 'In progress', note: 'Being built, with known gaps stated on the page.' },
+  archived: { title: 'Archived', note: 'Not maintained. Kept for the notes.' },
+};
+---
+
+<Layout
+  title="Projects"
+  description="Projects Mohamed Amr has built or is building: DetectCheck, a Python-based SIEM detection and telemetry validation framework for a Wazuh lab, and this Astro portfolio and writeups archive."
+>
+  <section class="wrap page-head">
+    <p class="eyebrow">projects</p>
+    <h1>Things I'm building to practise the job.</h1>
+    <p class="page-lede">
+      University work and personal tools. The graduation project is still in progress and is
+      labelled that way; this portfolio is live and keeps changing as I add notes and labs.
+    </p>
+
+    <div class="head-grid mono">
+      <div><span class="faint">count</span><span>{String(projects.length).padStart(2, '0')}</span></div>
+      <div><span class="faint">main stack</span><span>Python · Astro · TypeScript</span></div>
+      <div><span class="faint">status</span><span>{projects.filter((p) => p.data.status === 'wip').length} in progress · {projects.filter((p) => p.data.status !== 'wip').length} live</span></div>
+    </div>
+  </section>
+
+  {
+    groups.map((group) => (
+      <section class="wrap group">
+        <div class="group-head">
+          <h2>{statusMeta[group.status].title}</h2>
+          <p>{statusMeta[group.status].note}</p>
+          <span class="mono faint group-count">{String(group.items.length).padStart(2, '0')}</span>
+        </div>
+        <div class="project-grid">
+          {group.items.map((entry) => <ProjectCard entry={entry} />)}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="wrap tag-index">
+    <p class="mono faint tag-index__title">topics</p>
+    <ul class="tagrow">
+      {allTags.map((tag) => <li class="chip">{tag}</li>)}
+    </ul>
+  </section>
+
+  <section class="wrap coming">
+    <div class="coming__inner">
+      <p class="eyebrow">next</p>
+      <h2>What I'm working toward</h2>
+      <ul class="coming-list mono">
+        <li><span class="mint">›</span> Finish implementing and evaluating DetectCheck against the Wazuh lab</li>
+        <li><span class="mint">›</span> Document more controlled validation scenarios and their results</li>
+        <li><span class="mint">›</span> Keep adding Fundamentals writeups and lab notes as I complete them</li>
+      </ul>
+      <a class="link-arrow" href={url('/about/')}>what I'm working on →</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-head h1 {
+    max-width: 22ch;
+    margin-top: 0.8rem;
+  }
+
+  .page-lede {
+    margin-top: 1.1rem;
+    max-width: 62ch;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .head-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem 2.5rem;
+    margin-top: 1.8rem;
+    font-size: 0.76rem;
+  }
+
+  .head-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .head-grid .faint {
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .head-grid span:last-child {
+    color: var(--text);
+  }
+
+  .group {
+    padding-top: 3rem;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .group-head h2 {
+    font-size: 1.1rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .group-head p {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+
+  .group-count {
+    margin-left: auto;
+    font-size: 0.7rem;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+
+  .tag-index {
+    margin-top: 3.5rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .tag-index__title {
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+  }
+
+  .coming {
+    margin-top: 3.5rem;
+  }
+
+  .coming__inner {
+    padding: clamp(1.6rem, 3vw, 2.4rem);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent);
+  }
+
+  .coming h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  }
+
+  .coming-list {
+    display: grid;
+    gap: 0.5rem;
+    margin-block: 1.2rem 1.6rem;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 600px) {
+    .group-head {
+      flex-wrap: wrap;
+      gap: 0.3rem 1rem;
+    }
+  }
+</style>

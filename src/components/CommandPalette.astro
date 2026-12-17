@@ -1,0 +1,235 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../lib/paths';
+
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
+const kb = (await getCollection('kb', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+const index = [
+  { group: 'Pages', title: 'Home', url: url('/'), note: 'overview' },
+  { group: 'Pages', title: 'About Me', url: url('/about/'), note: 'education and background' },
+  { group: 'Pages', title: 'Skills', url: url('/skills/'), note: 'what I have studied and used' },
+  { group: 'Pages', title: 'Projects', url: url('/projects/'), note: 'built and building' },
+  { group: 'Pages', title: 'Writeups', url: url('/writeups/'), note: 'Fundamentals notes archive' },
+  { group: 'Pages', title: 'Labs', url: url('/labs/'), note: 'practical experiments' },
+  { group: 'Pages', title: 'Knowledge Base', url: url('/knowledge-base/'), note: 'revision summaries' },
+  { group: 'Pages', title: 'Certifications', url: url('/certifications/'), note: 'earned, pending and in progress' },
+  ...writeups.map((entry) => ({
+    group: 'Writeups',
+    title: entry.data.title,
+    url: url(`/writeups/${entry.id}/`),
+    note: `${entry.data.platform} · ${entry.data.category} · ${entry.data.status === 'in-progress' ? 'in progress' : entry.data.difficulty}`,
+  })),
+  ...projects.map((entry) => ({
+    group: 'Projects',
+    title: entry.data.title,
+    url: url(`/projects/${entry.id}/`),
+    note: entry.data.stack.slice(0, 3).join(' · '),
+  })),
+  ...labs.map((entry) => ({
+    group: 'Labs',
+    title: entry.data.title.replace(/^Lab \d+ — /, ''),
+    url: url(`/labs/#${entry.data.id.toLowerCase()}`),
+    note: `${entry.data.status === 'building' ? 'building' : entry.data.difficulty} · ${entry.data.time}`,
+  })),
+  ...kb.map((entry) => ({
+    group: 'Knowledge Base',
+    title: entry.data.title,
+    url: url(`/knowledge-base/${entry.id}/`),
+    note: `${entry.data.category} · revision note`,
+  })),
+];
+---
+
+<div class="cmdk" data-cmdk hidden>
+  <div class="cmdk__backdrop" data-cmdk-close></div>
+  <div class="cmdk__dialog" role="dialog" aria-modal="true" aria-labelledby="cmdk-title">
+    <div class="cmdk__head">
+      <span class="cmdk__prompt mono" aria-hidden="true">⌕</span>
+      <label class="sr-only" for="cmdk-input" id="cmdk-title">Search the site</label>
+      <input
+        id="cmdk-input"
+        class="cmdk__input"
+        type="text"
+        placeholder="Search writeups, knowledge base, labs…"
+        autocomplete="off"
+        spellcheck="false"
+        data-cmdk-input
+      />
+      <kbd class="cmdk__esc">esc</kbd>
+    </div>
+    <ul class="cmdk__list" data-cmdk-list role="listbox" aria-label="Results"></ul>
+    <div class="cmdk__foot mono">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span class="cmdk__count" data-cmdk-count>0 results</span>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="cmdk-index" set:html={JSON.stringify(index).replace(/</g, '\\u003c')}></script>
+
+<style>
+  .cmdk {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: start center;
+    padding-top: min(14vh, 7rem);
+  }
+
+  .cmdk[hidden] {
+    display: none;
+  }
+
+  .cmdk__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 7, 9, 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  .cmdk__dialog {
+    position: relative;
+    width: min(620px, calc(100vw - 2rem));
+    max-height: min(70vh, 560px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: #081014;
+    box-shadow: 0 40px 90px -30px #000;
+    overflow: hidden;
+    animation: cmdk-in 0.14s ease-out;
+  }
+
+  @keyframes cmdk-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .cmdk__head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cmdk__prompt {
+    color: var(--mint);
+    font-size: 1rem;
+  }
+
+  .cmdk__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .cmdk__input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .cmdk__input:focus {
+    outline: none;
+  }
+
+  .cmdk__esc,
+  .cmdk__foot kbd {
+    padding: 0.06rem 0.32rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--panel-2);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--text-faint);
+  }
+
+  .cmdk__list {
+    overflow-y: auto;
+    padding: 0.4rem;
+    min-height: 60px;
+  }
+
+  .cmdk__group {
+    padding: 0.55rem 0.65rem 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .cmdk__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 2px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+  }
+
+  .cmdk__item[aria-selected='true'] {
+    background: rgba(91, 227, 176, 0.07);
+    border-left-color: var(--mint);
+  }
+
+  .cmdk__title {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .cmdk__item[aria-selected='true'] .cmdk__title {
+    color: #fff;
+  }
+
+  .cmdk__note {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-faint);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cmdk__empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  .cmdk__foot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.66rem;
+    color: var(--text-faint);
+  }
+
+  .cmdk__foot kbd + kbd {
+    margin-left: 2px;
+  }
+
+  .cmdk__count {
+    margin-left: auto;
+  }
+</style>

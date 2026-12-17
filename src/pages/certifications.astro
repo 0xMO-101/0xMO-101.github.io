@@ -1,0 +1,363 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CERTIFICATIONS, CLAIMS_NOT_MADE } from '../data/profile';
+import { url } from '../lib/paths';
+import { SITE } from '../data/site';
+
+const earned = CERTIFICATIONS.filter((c) => c.status === 'earned');
+const ongoing = CERTIFICATIONS.filter((c) => c.status !== 'earned');
+const order = ['earned', 'exam-pending', 'in-progress'];
+const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))];
+---
+
+<Layout
+  title="Certifications"
+  description="Certifications and training for Mohamed Amr, clearly separated into credentials earned, exams pending and study in progress."
+>
+  <section class="wrap page-head">
+    <p class="eyebrow">certifications</p>
+    <h1>Credentials — earned, pending and in progress.</h1>
+    <p class="page-lede">
+      Certifications actually obtained are listed separately from training still underway. I don't
+      claim a credential before the exam or course is complete, and I say which is which.
+    </p>
+
+    <dl class="head-stats mono">
+      <div><dt>credentials earned</dt><dd>{String(earned.length).padStart(2, '0')}</dd></div>
+      <div><dt>exam pending / in progress</dt><dd>{String(ongoing.length).padStart(2, '0')}</dd></div>
+      <div><dt>degree</dt><dd>in progress · 2027</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap cert-list" aria-label="Certifications and training">
+    {
+      listed.map((cert) => (
+        <article class:list={['cert-card', 'panel', `cert-card--${cert.status}`]}>
+          <div class="cert-card__side">
+            <span class:list={['cert-status', `cert-status--${cert.status}`]}>
+              <span class="cert-status__dot" aria-hidden="true"></span>
+              {cert.statusLabel}
+            </span>
+            <span class="mono cert-card__issuer">{cert.issuer}</span>
+          </div>
+
+          <div class="cert-card__body">
+            <h2>{cert.title}</h2>
+            <p class="mono cert-card__credential">{cert.credential}</p>
+            <p class="cert-card__summary">{cert.summary}</p>
+
+            <ul class="cert-card__points">
+              {cert.detail.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+
+            <p class="cert-card__honest">
+              <span class="mono">honest note</span>
+              {cert.honestNote}
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wrap claims" aria-labelledby="claims-title">
+    <div class="claims__inner panel ticked">
+      <div class="claims__head">
+        <p class="eyebrow">clear boundaries</p>
+        <h2 id="claims-title">What I am <em>not</em> claiming</h2>
+        <p>
+          Credentials are easy to overstate on a portfolio. These are the things I haven't earned
+          yet, so they are explicitly not claimed here.
+        </p>
+      </div>
+      <ul class="claims__list">
+        {
+          CLAIMS_NOT_MADE.map((claim) => (
+            <li>
+              <span class="mono claims__x" aria-hidden="true">×</span>
+              <span>{claim}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap cert-foot">
+    <p>
+      Education is covered on the <a href={url('/about/')}>About Me</a> page. The practical study
+      behind the in-progress training lives in the <a href={url('/writeups/')}>Writeups</a> archive
+      and <a href={url('/labs/')}>Labs</a>.
+    </p>
+    <a class="link-arrow" href={`mailto:${SITE.email}`}>Ask me about any of this →</a>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2.2rem;
+  }
+
+  .page-head h1 {
+    max-width: 22ch;
+    margin-top: 0.8rem;
+  }
+
+  .page-lede {
+    margin-top: 1.1rem;
+    max-width: 64ch;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .head-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    margin-top: 2rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line);
+    max-width: 680px;
+  }
+
+  .head-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .head-stats dt {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    order: 2;
+    margin-top: 0.25rem;
+  }
+
+  .head-stats dd {
+    font-size: 1.3rem;
+    color: var(--mint);
+    order: 1;
+  }
+
+  .cert-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .cert-card {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+    padding: clamp(1.3rem, 2.6vw, 1.8rem);
+  }
+
+  .cert-card--earned {
+    border-color: rgba(91, 227, 176, 0.32);
+  }
+
+  .cert-card__side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-right: 1.2rem;
+    border-right: 1px solid var(--line);
+  }
+
+  .cert-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6ch;
+    align-self: flex-start;
+    padding: 0.24rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .cert-status__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .cert-status--earned {
+    color: var(--mint);
+    border-color: rgba(91, 227, 176, 0.32);
+    background: rgba(91, 227, 176, 0.07);
+  }
+
+  .cert-status--exam-pending,
+  .cert-status--in-progress {
+    color: var(--caution);
+    border-color: rgba(240, 197, 106, 0.3);
+    background: rgba(240, 197, 106, 0.06);
+  }
+
+  .cert-card__issuer {
+    font-size: 0.68rem;
+    color: var(--text-faint);
+    line-height: 1.6;
+  }
+
+  .cert-card__body h2 {
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  }
+
+  .cert-card__credential {
+    margin-top: 0.4rem;
+    font-size: 0.68rem;
+    color: var(--mint-deep);
+  }
+
+  .cert-card__summary {
+    margin-top: 0.85rem;
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 66ch;
+  }
+
+  .cert-card__points {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .cert-card__points li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+
+  .cert-card__points li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--mint-deep);
+    font-family: var(--font-mono);
+  }
+
+  .cert-card__honest {
+    margin-top: 1.1rem;
+    padding: 0.7rem 0.85rem;
+    border-left: 2px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.015);
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    line-height: 1.65;
+  }
+
+  .cert-card--earned .cert-card__honest {
+    border-left-color: var(--mint-deep);
+  }
+
+  .cert-card__honest .mono {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .claims {
+    margin-top: 3rem;
+  }
+
+  .claims__inner {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+  }
+
+  .claims h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  }
+
+  .claims h2 em {
+    color: var(--alert);
+    font-style: normal;
+  }
+
+  .claims__head p:not(.eyebrow) {
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 44ch;
+  }
+
+  .claims__list {
+    display: grid;
+    gap: 0.75rem;
+    align-content: center;
+  }
+
+  .claims__list li {
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .claims__x {
+    color: var(--alert);
+  }
+
+  .cert-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem 2rem;
+    margin-top: 2.5rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cert-foot p {
+    font-size: 0.86rem;
+    color: var(--text-dim);
+    max-width: 68ch;
+    line-height: 1.7;
+  }
+
+  .cert-foot a:not(.link-arrow) {
+    color: var(--mint);
+    border-bottom: 1px solid var(--mint-deep);
+  }
+
+  @media (max-width: 760px) {
+    .cert-card {
+      grid-template-columns: 1fr;
+    }
+
+    .cert-card__side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 1rem;
+      padding-right: 0;
+      padding-bottom: 0.9rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .claims__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

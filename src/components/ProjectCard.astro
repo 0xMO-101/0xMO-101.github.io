@@ -1,0 +1,180 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/paths';
+
+export interface Props {
+  entry: CollectionEntry<'projects'>;
+  compact?: boolean;
+}
+
+const { entry, compact = false } = Astro.props;
+const { data, id } = entry;
+
+const statusLabel: Record<string, string> = {
+  active: 'active',
+  shipped: 'shipped',
+  archived: 'archived',
+  wip: 'in progress',
+};
+---
+
+<article class:list={['pcard', { 'pcard--compact': compact }]}>
+  <div class="pcard__head">
+    <span class:list={['pcard__dot', `pcard__dot--${data.status}`]} aria-hidden="true"></span>
+    <span class="mono pcard__status">{statusLabel[data.status]}</span>
+    <span class="mono pcard__year">{data.year}</span>
+  </div>
+
+  <h3 class="pcard__title">
+    <a href={url(`/projects/${id}/`)}>{data.title}</a>
+  </h3>
+  <p class="pcard__summary">{data.summary}</p>
+
+  <ul class="pcard__stack mono" aria-label="Stack">
+    {data.stack.map((tech) => <li>{tech}</li>)}
+  </ul>
+
+  {
+    !compact && data.tags.length > 0 && (
+      <div class="tagrow pcard__tags">
+        {data.tags.map((tag) => (
+          <span class="chip">{tag}</span>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="pcard__links mono">
+    <a class="pcard__more" href={url(`/projects/${id}/`)}>
+      case study <span aria-hidden="true">→</span>
+    </a>
+    {data.repo && <a href={data.repo} target="_blank" rel="noopener">repo ↗</a>}
+    {data.demo && <a href={data.demo} target="_blank" rel="noopener">demo ↗</a>}
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 45%),
+      var(--panel);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .pcard:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .pcard__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    margin-bottom: 1rem;
+  }
+
+  .pcard__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+  }
+
+  .pcard__dot--active {
+    background: var(--mint);
+    box-shadow: 0 0 0 3px rgba(91, 227, 176, 0.14);
+  }
+
+  .pcard__dot--shipped {
+    background: var(--info);
+  }
+
+  .pcard__dot--wip {
+    background: var(--caution);
+  }
+
+  .pcard__dot--archived {
+    background: var(--text-faint);
+  }
+
+  .pcard__status {
+    font-size: 0.67rem;
+    color: var(--text-faint);
+    letter-spacing: 0.03em;
+  }
+
+  .pcard__year {
+    margin-left: auto;
+    font-size: 0.67rem;
+    color: var(--text-faint);
+  }
+
+  .pcard__title {
+    font-size: 1.22rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .pcard__title a {
+    transition: color 0.16s ease;
+  }
+
+  .pcard__title a:hover {
+    color: var(--mint);
+  }
+
+  .pcard__summary {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.66;
+  }
+
+  .pcard__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9ch;
+    margin-top: 1rem;
+    font-size: 0.68rem;
+    color: var(--text-faint);
+  }
+
+  .pcard__stack li:not(:last-child)::after {
+    content: '·';
+    margin-left: 0.9ch;
+    color: var(--line-strong);
+  }
+
+  .pcard__tags {
+    margin-top: 0.9rem;
+  }
+
+  .pcard__links {
+    display: flex;
+    gap: 1.1rem;
+    margin-top: auto;
+    padding-top: 1.2rem;
+    font-size: 0.76rem;
+    color: var(--text-faint);
+  }
+
+  .pcard__links a {
+    transition: color 0.16s ease;
+  }
+
+  .pcard__links a:hover {
+    color: var(--mint);
+  }
+
+  .pcard__more {
+    color: var(--text-dim);
+  }
+
+  .pcard--compact .pcard__summary {
+    font-size: 0.84rem;
+  }
+</style>
