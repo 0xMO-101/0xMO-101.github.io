@@ -86,8 +86,8 @@ const interests = [
     </div>
 
     <aside class="about-card panel ticked">
-      <div class="about-card__portrait" aria-hidden="true">
-        <span class="mono">Mohamed Amr · 0xMO-101</span>
+      <div class="about-card__portrait">
+        <img src={url('/portrait.jpg')} alt="Mohamed Amr smiling outdoors at night, wearing a black sweater" width="2261" height="1342" loading="eager" fetchpriority="high" />
       </div>
       <dl class="about-facts mono">
         {
@@ -284,27 +284,18 @@ const interests = [
   }
 
   .about-card__portrait {
-    display: grid;
-    place-items: center;
     aspect-ratio: 4 / 3;
-    border: 1px dashed var(--line-strong);
+    border: 1px solid var(--line-strong);
     border-radius: 2px;
-    background:
-      repeating-linear-gradient(
-        45deg,
-        rgba(35, 53, 63, 0.25) 0 6px,
-        transparent 6px 12px
-      ),
-      #071014;
+    overflow: hidden;
+    background: #071014;
   }
 
-  .about-card__portrait span {
-    font-size: 0.68rem;
-    color: var(--text-faint);
-    padding: 0.25rem 0.5rem;
-    background: var(--void);
-    border: 1px solid var(--line);
-    border-radius: 2px;
+  .about-card__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
   }
 
   .about-facts {
