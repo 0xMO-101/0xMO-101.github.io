@@ -88,6 +88,7 @@ const interests = [
     <aside class="about-card panel ticked">
       <div class="about-card__portrait">
         <img src={url('/mohamed-amr-portrait.jpg')} alt="Mohamed Amr smiling outdoors at night in a black sweater" width="1080" height="1080" loading="eager" fetchpriority="high" />
+        <span class="about-card__portrait-label mono">Mohamed Amr · Cairo, Egypt</span>
       </div>
       <dl class="about-facts mono">
         {
@@ -284,6 +285,7 @@ const interests = [
   }
 
   .about-card__portrait {
+    position: relative;
     aspect-ratio: 4 / 3;
     border: 1px solid var(--line-strong);
     border-radius: 2px;
@@ -296,6 +298,21 @@ const interests = [
     height: 100%;
     object-fit: cover;
     object-position: center 28%;
+  }
+
+  .about-card__portrait-label {
+    position: absolute;
+    left: 0.65rem;
+    bottom: 0.65rem;
+    max-width: calc(100% - 1.3rem);
+    padding: 0.38rem 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    background: rgba(4, 10, 12, 0.82);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 0.62rem;
+    letter-spacing: 0.025em;
   }
 
   .about-facts {
