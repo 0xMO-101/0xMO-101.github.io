@@ -210,6 +210,8 @@ export interface Certification {
   summary: string;
   detail: string[];
   honestNote: string;
+  certificateHref?: string;
+  verificationHref?: string;
 }
 
 export const CERTIFICATIONS: Certification[] = [
@@ -231,21 +233,22 @@ export const CERTIFICATIONS: Certification[] = [
       'This is a course-completion certificate/badge from Cisco Networking Academy. It is not the Cisco CCNA certification exam credential.',
   },
   {
-    id: 'ec-council-ceh',
-    title: 'Certified Ethical Hacker (CEH) — training',
-    issuer: 'EC-Council',
-    status: 'exam-pending',
-    statusLabel: 'Exam pending',
-    credential: 'Course & practical labs completed · exam not taken',
+    id: 'ec-council-cehv13-training',
+    title: 'CEHv13 Complete Series (Volumes 1–4)',
+    issuer: 'EC-Council Academia · Arab Open University - Kuwait',
+    status: 'earned',
+    statusLabel: 'Course certificate earned',
+    credential: 'Certificate of Attendance · issued 27 March 2026',
     summary:
-      'Completed CEH-focused course study and practical labs. The EC-Council certification exam is still pending.',
+      'Completed the EC-Council Academia CEHv13 Complete Series course through its partnered institution, Arab Open University - Kuwait.',
     detail: [
-      'Studied ethical hacking methodology, system hacking and common attack techniques.',
-      'Completed the practical lab exercises included with the course.',
-      'Supports my understanding of attacker tradecraft when writing detection notes.',
+      'Course completion covers CEHv13 Volumes 1 through 4.',
+      'A Certificate of Attendance was issued for the completed course.',
     ],
     honestNote:
-      'I do not hold the CEH certification. The exam is pending and I will only list the credential once it is earned.',
+      'This verifies CEH training/course completion. It is not the Certified Ethical Hacker exam certification credential.',
+    certificateHref: '/certificates/cehv13-course-completion.pdf',
+    verificationHref: 'https://aspen.eccouncil.org/VerifyBadge?type=training&a=VwGI+qZW3/VIaYwJjO0WSA==',
   },
   {
     id: 'tryhackme-soc-l1',
@@ -267,7 +270,7 @@ export const CERTIFICATIONS: Certification[] = [
 ];
 
 export const CLAIMS_NOT_MADE = [
-  'I am not a certified CEH — the EC-Council exam is pending.',
+  'The CEHv13 course-completion certificate is not the CEH exam certification credential.',
   'I have not passed the Cisco CCNA certification exam; I completed CCNA-track coursework and earned the course certificate/badge.',
   'I do not hold the TryHackMe SOC Level 1 completion certificate yet; the path is in progress.',
   'I have not graduated yet — B.Sc. Cybersecurity at Arab Open University is expected in 2027.',

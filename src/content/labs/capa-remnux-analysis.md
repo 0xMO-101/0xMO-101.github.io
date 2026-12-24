@@ -40,6 +40,6 @@ REMnux is a specialised Linux distribution for malware analysis. It includes too
 
 ## Scope and status
 
-The analysis in the room was **static** — the sample was not detonated in this exercise, and the room's results were pre-processed for the attached VM. FlareVM notes are still empty (see the placeholder [FlareVM writeup](/writeups/flarevm/)), so no FlareVM experiment is documented here yet.
+The analysis in the room was **static** — the sample was not detonated in this exercise, and the room's results were pre-processed for the attached VM. This lab documents the CAPA and REMnux work only; it is not a FlareVM room writeup.
 
-Full writeups: [CAPA Fundamentals](/writeups/capa-fundamentals/) and [REMnux](/writeups/remnux/).
+Related writeup: [CAPA Fundamentals](/writeups/capa-fundamentals/).

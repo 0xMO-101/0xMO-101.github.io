@@ -24,8 +24,6 @@ export const WRITEUP_PATH_ORDER = [
   'ids-fundamentals',
   'vulnerability-scanner-overview',
   'capa-fundamentals', // Defensive Security Tooling
-  'remnux',
-  'flarevm',
 ] as const;
 
 const pathOrder = new Map<string, number>(WRITEUP_PATH_ORDER.map((id, index) => [id, index]));

@@ -56,6 +56,21 @@ const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - o
               <span class="mono">honest note</span>
               {cert.honestNote}
             </p>
+
+            {(cert.certificateHref || cert.verificationHref) && (
+              <div class="cert-card__actions">
+                {cert.certificateHref && (
+                  <a class="cert-card__link" href={url(cert.certificateHref)} target="_blank" rel="noopener">
+                    View course certificate ↗
+                  </a>
+                )}
+                {cert.verificationHref && (
+                  <a class="cert-card__link" href={cert.verificationHref} target="_blank" rel="noopener noreferrer">
+                    Verify course badge ↗
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </article>
       ))
@@ -258,6 +273,24 @@ const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - o
 
   .cert-card--earned .cert-card__honest {
     border-left-color: var(--mint-deep);
+  }
+
+  .cert-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .cert-card__link {
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    border-bottom: 1px solid var(--mint-deep);
+  }
+
+  .cert-card__link:hover {
+    color: #fff;
   }
 
   .cert-card__honest .mono {
