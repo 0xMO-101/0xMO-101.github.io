@@ -212,6 +212,7 @@ export interface Certification {
   honestNote: string;
   certificateHref?: string;
   verificationHref?: string;
+  verificationLabel?: string;
 }
 
 export const CERTIFICATIONS: Certification[] = [
@@ -249,6 +250,25 @@ export const CERTIFICATIONS: Certification[] = [
       'This verifies CEH training/course completion. It is not the Certified Ethical Hacker exam certification credential.',
     certificateHref: '/certificates/cehv13-course-completion.pdf',
     verificationHref: 'https://aspen.eccouncil.org/VerifyBadge?type=training&a=VwGI+qZW3/VIaYwJjO0WSA==',
+    verificationLabel: 'Verify course badge',
+  },
+  {
+    id: 'ccep',
+    title: 'Certified Cybersecurity Educator Professional (CCEP)',
+    issuer: 'Red Team Leaders',
+    status: 'earned',
+    statusLabel: 'Certification earned',
+    credential: 'Exam passed · issued 11 April 2026',
+    summary:
+      'Completed all certification requirements and passed the Certified Cybersecurity Educator Professional exam.',
+    detail: [
+      'The certificate was issued by Red Team Leaders on 11 April 2026.',
+      'The supplied verification page confirms the certification credential.',
+    ],
+    honestNote: 'CCEP certification earned; use the verification link to validate this credential.',
+    certificateHref: '/certificates/ccep-certificate.pdf',
+    verificationHref: 'https://courses.redteamleaders.com/exam-completion/e229f212ef2fe39b',
+    verificationLabel: 'Verify CCEP certification',
   },
   {
     id: 'tryhackme-soc-l1',
