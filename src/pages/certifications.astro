@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { CERTIFICATIONS, CLAIMS_NOT_MADE } from '../data/profile';
+import { CERTIFICATIONS } from '../data/profile';
 import { url } from '../lib/paths';
 import { SITE } from '../data/site';
 
@@ -75,29 +75,6 @@ const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - o
         </article>
       ))
     }
-  </section>
-
-  <section class="wrap claims" aria-labelledby="claims-title">
-    <div class="claims__inner panel ticked">
-      <div class="claims__head">
-        <p class="eyebrow">clear boundaries</p>
-        <h2 id="claims-title">What I am <em>not</em> claiming</h2>
-        <p>
-          Credentials are easy to overstate on a portfolio. These are the things I haven't earned
-          yet, so they are explicitly not claimed here.
-        </p>
-      </div>
-      <ul class="claims__list">
-        {
-          CLAIMS_NOT_MADE.map((claim) => (
-            <li>
-              <span class="mono claims__x" aria-hidden="true">×</span>
-              <span>{claim}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
   </section>
 
   <section class="wrap cert-foot">
@@ -302,54 +279,6 @@ const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - o
     color: var(--text-faint);
   }
 
-  .claims {
-    margin-top: 3rem;
-  }
-
-  .claims__inner {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    padding: clamp(1.5rem, 3vw, 2.3rem);
-  }
-
-  .claims h2 {
-    margin-top: 0.6rem;
-    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-  }
-
-  .claims h2 em {
-    color: var(--alert);
-    font-style: normal;
-  }
-
-  .claims__head p:not(.eyebrow) {
-    margin-top: 0.8rem;
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    line-height: 1.7;
-    max-width: 44ch;
-  }
-
-  .claims__list {
-    display: grid;
-    gap: 0.75rem;
-    align-content: center;
-  }
-
-  .claims__list li {
-    display: grid;
-    grid-template-columns: 1.4rem 1fr;
-    gap: 0.4rem;
-    font-size: 0.86rem;
-    color: var(--text-dim);
-    line-height: 1.65;
-  }
-
-  .claims__x {
-    color: var(--alert);
-  }
-
   .cert-foot {
     display: flex;
     flex-wrap: wrap;
@@ -389,8 +318,5 @@ const listed = [...earned, ...ongoing.sort((a, b) => order.indexOf(a.status) - o
       border-bottom: 1px solid var(--line);
     }
 
-    .claims__inner {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
