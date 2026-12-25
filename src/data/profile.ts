@@ -16,9 +16,9 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'networking',
     title: 'Networking & infrastructure',
-    level: 'CCNA-track coursework + labs',
+    level: 'CCNA-track coursework + practical work',
     summary:
-      'How traffic moves from a host to a service and where security controls sit on the path. Built through Cisco Networking Academy coursework and room labs.',
+      'How traffic moves from a host to a service and where security controls sit on the path. Built through Cisco Networking Academy coursework and practical training.',
     items: [
       { name: 'OSI & TCP/IP models', note: 'Encapsulation and where each control operates' },
       { name: 'IPv4 addressing & subnetting', note: 'Including VLSM and CIDR planning' },
@@ -78,7 +78,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
     ],
     evidence: [
       { label: 'DetectCheck project', href: '/projects/detectcheck/' },
-      { label: 'DetectCheck validation lab', href: '/labs/#lab-01' },
+      { label: 'DetectCheck project writeup', href: '/projects/detectcheck/' },
       { label: 'Introduction to SIEM writeup', href: '/writeups/introduction-to-siem/' },
       { label: 'SOC Fundamentals writeup', href: '/writeups/soc-fundamentals/' },
     ],
@@ -175,7 +175,7 @@ export const DOMAINS: Domain[] = [
       'Authenticated vs unauthenticated and internal vs external scanning, CVE/CVSS scoring, and reading an OpenVAS finding before remediation.',
     links: [
       { label: 'Vulnerability Scanner Overview', href: '/writeups/vulnerability-scanner-overview/' },
-      { label: 'OpenVAS lab notes', href: '/labs/#lab-05' },
+
     ],
   },
   {
@@ -278,7 +278,7 @@ export const CERTIFICATIONS: Certification[] = [
     statusLabel: 'In progress',
     credential: 'Path not yet completed',
     summary:
-      'Working through TryHackMe SOC Level 1, with blue-team rooms, alert triage, monitoring and practical labs documented on this site.',
+      'Working through TryHackMe SOC Level 1, with blue-team rooms, alert triage and monitoring documented on this site.',
     detail: [
       'SOC operations, incident response, log analysis, SIEM, firewall, IDS and vulnerability scanning rooms.',
       'Practical room notes and screenshots are published in the Writeups section.',

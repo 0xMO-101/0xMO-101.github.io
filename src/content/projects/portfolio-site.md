@@ -1,6 +1,6 @@
 ---
 title: "0xMO-101 Portfolio & Fundamentals Notes Archive"
-summary: "This website: a static Astro portfolio that publishes my TryHackMe Fundamentals notes with their screenshots and screen recordings, alongside skills, labs, a knowledge base and certifications."
+summary: "This website: a static Astro portfolio that publishes my TryHackMe Fundamentals notes with their screenshots and screen recordings, alongside skills, projects, a knowledge base and certifications."
 year: 2026
 status: active
 stack: ["Astro", "TypeScript", "Markdown", "GitHub Actions", "GitHub Pages"]
@@ -13,7 +13,7 @@ order: 2
 
 ## Overview
 
-This portfolio is my public record of cybersecurity study: notes, labs, projects and progress. It is built as a static site with Astro and Markdown content collections, and deployed to GitHub Pages with GitHub Actions.
+This portfolio is my public record of cybersecurity study: notes, projects and progress. It is built as a static site with Astro and Markdown content collections, and deployed to GitHub Pages with GitHub Actions.
 
 The largest part of the site is the **Writeups** section, which publishes every note from my Obsidian `01 - Fundamentals` folder.
 
@@ -24,7 +24,6 @@ The largest part of the site is the **Writeups** section, which publishes every 
 - **Skills** — the networking, systems, monitoring and tooling skills I have actually studied and used, with links to the evidence.
 - **Projects** — DetectCheck and this portfolio.
 - **Writeups** — full Fundamentals notes from TryHackMe rooms, including DHCP/ARP/routing, Active Directory, Linux, Windows, cloud, JavaScript, SQL, Wireshark, SOC operations, firewalls, IDS, OpenVAS, CAPA and REMnux.
-- **Labs** — practical experiments and home-lab notes.
 - **Knowledge Base** — shorter revision summaries distilled from the full writeups.
 - **Certifications** — completed coursework and credentials, with in-progress training clearly separated.
 

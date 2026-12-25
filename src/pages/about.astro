@@ -5,7 +5,6 @@ import { getCollection } from 'astro:content';
 import { url } from '../lib/paths';
 
 const writeups = await getCollection('writeups', ({ data }) => !data.draft);
-const labs = await getCollection('labs');
 const kb = await getCollection('kb', ({ data }) => !data.draft);
 
 const facts = [
@@ -134,7 +133,7 @@ const interests = [
 
       <article class="edu-card panel">
         <p class="mono edu-card__tag">practical background</p>
-        <h3>Independent labs &amp; training platforms</h3>
+        <h3>Independent practice &amp; training platforms</h3>
         <ul class="edu-list">
           <li>
             <strong>TryHackMe</strong> — SOC Level 1 path in progress; blue-team rooms published in
@@ -164,7 +163,7 @@ const interests = [
         <p class="eyebrow">interests</p>
         <h2 id="interests-title">Topics I keep coming back to</h2>
       </div>
-      <p>The areas covered across the writeups, labs and knowledge base.</p>
+      <p>The areas covered across the writeups, projects and knowledge base.</p>
     </div>
     <ul class="interest-tags">
       {interests.map((item) => <li class="chip chip--mint">{item}</li>)}
@@ -217,10 +216,6 @@ const interests = [
         <div class="goal__stat">
           <span class="mono faint">writeups published</span>
           <span class="mono goal__num">{String(writeups.length).padStart(2, '0')}</span>
-        </div>
-        <div class="goal__stat">
-          <span class="mono faint">lab notes</span>
-          <span class="mono goal__num">{String(labs.length).padStart(2, '0')}</span>
         </div>
         <div class="goal__stat">
           <span class="mono faint">kb revision notes</span>

@@ -39,27 +39,6 @@ const projects = defineCollection({
   }),
 });
 
-const labs = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/labs' }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    id: z.string(),
-    difficulty: z.enum(['Beginner', 'Intermediate', 'Advanced']),
-    time: z.string(),
-    os: z.string(),
-    focus: z.array(z.string()),
-    tools: z.array(z.string()).default([]),
-    services: z.array(z.string()).default([]),
-    status: z.enum(['documented', 'building', 'planned']).default('documented'),
-    order: z.number().default(99),
-    objectives: z.array(z.string()).default([]),
-    detection: z
-      .array(z.object({ signal: z.string(), source: z.string(), note: z.string() }))
-      .default([]),
-  }),
-});
-
 const kb = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/kb' }),
   schema: z.object({
@@ -74,5 +53,5 @@ const kb = defineCollection({
   }),
 });
 
-export const collections = { writeups, projects, labs, kb };
+export const collections = { writeups, projects, kb };
 export { severities };

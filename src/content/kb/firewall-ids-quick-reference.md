@@ -47,4 +47,5 @@ Source address, destination address, protocol, port, action and direction.
 
 - [Firewall Fundamentals](/writeups/firewall-fundamentals/) — includes Windows Defender rule exercise and ufw screenshots
 - [IDS Fundamentals](/writeups/ids-fundamentals/) — Snort rule creation and PCAP analysis
-- [Firewall & IDS lab notes](/labs/#lab-04)
+- [Firewall Fundamentals writeup](/writeups/firewall-fundamentals/)
+- [IDS Fundamentals writeup](/writeups/ids-fundamentals/)

@@ -5,7 +5,6 @@ import { sortWriteupsByPath } from '../data/writeup-order';
 
 const writeups = sortWriteupsByPath(await getCollection('writeups', ({ data }) => !data.draft));
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
 const kb = (await getCollection('kb', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 
 const index = [
@@ -14,7 +13,6 @@ const index = [
   { group: 'Pages', title: 'Skills', url: url('/skills/'), note: 'what I have studied and used' },
   { group: 'Pages', title: 'Projects', url: url('/projects/'), note: 'built and building' },
   { group: 'Pages', title: 'Writeups', url: url('/writeups/'), note: 'Fundamentals notes archive' },
-  { group: 'Pages', title: 'Labs', url: url('/labs/'), note: 'practical experiments' },
   { group: 'Pages', title: 'Knowledge Base', url: url('/knowledge-base/'), note: 'revision summaries' },
   { group: 'Pages', title: 'Certifications', url: url('/certifications/'), note: 'earned, pending and in progress' },
   ...writeups.map((entry) => ({
@@ -28,12 +26,6 @@ const index = [
     title: entry.data.title,
     url: url(`/projects/${entry.id}/`),
     note: entry.data.stack.slice(0, 3).join(' · '),
-  })),
-  ...labs.map((entry) => ({
-    group: 'Labs',
-    title: entry.data.title.replace(/^Lab \d+ — /, ''),
-    url: url(`/labs/#${entry.data.id.toLowerCase()}`),
-    note: `${entry.data.status === 'building' ? 'building' : entry.data.difficulty} · ${entry.data.time}`,
   })),
   ...kb.map((entry) => ({
     group: 'Knowledge Base',
@@ -54,7 +46,7 @@ const index = [
         id="cmdk-input"
         class="cmdk__input"
         type="text"
-        placeholder="Search writeups, knowledge base, labs…"
+        placeholder="Search writeups, knowledge base, projects…"
         autocomplete="off"
         spellcheck="false"
         data-cmdk-input

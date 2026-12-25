@@ -18,9 +18,8 @@ export const NAV = [
   { href: '/skills/', label: 'Skills', index: '02' },
   { href: '/projects/', label: 'Projects', index: '03' },
   { href: '/writeups/', label: 'Writeups', index: '04' },
-  { href: '/labs/', label: 'Labs', index: '05' },
-  { href: '/knowledge-base/', label: 'Knowledge Base', index: '06' },
-  { href: '/certifications/', label: 'Certifications', index: '07' },
+  { href: '/knowledge-base/', label: 'Knowledge Base', index: '05' },
+  { href: '/certifications/', label: 'Certifications', index: '06' },
 ] as const;
 
 export const STATUS_LABEL: Record<string, string> = {

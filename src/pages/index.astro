@@ -11,7 +11,6 @@ const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).so
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const labs = (await getCollection('labs')).sort((a, b) => a.data.order - b.data.order);
 const kb = (await getCollection('kb', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 
 const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 3);
@@ -24,7 +23,6 @@ const latestForTerm = writeups.slice(0, 2).map((w) => ({
 const stats = [
   { value: String(writeups.length).padStart(2, '0'), label: 'writeups' },
   { value: String(projects.length).padStart(2, '0'), label: 'projects' },
-  { value: String(labs.length).padStart(2, '0'), label: 'labs' },
   { value: String(kb.length).padStart(2, '0'), label: 'kb notes' },
 ];
 
@@ -238,36 +236,6 @@ const now = [
     </ul>
   </section>
 
-  <!-- ============================ LAB CALLOUT ============================ -->
-  <section class="wrap section" aria-labelledby="lab-title">
-    <div class="lab-callout panel ticked">
-      <div class="lab-callout__main">
-        <p class="eyebrow">labs</p>
-        <h2 id="lab-title">Practical experiments, one lab notebook</h2>
-        <p class="lab-callout__lede">
-          Home-lab work and room practicals: Wireshark traffic analysis, firewall and Snort rule
-          practice, an OpenVAS scan, CAPA/REMnux static analysis and the DetectCheck validation lab
-          that is still being built.
-        </p>
-        <a class="btn" href={url('/labs/')}>Open the lab notes <span class="arrow">→</span></a>
-      </div>
-
-      <ul class="lab-modules">
-        {
-          labs.map((lab) => (
-            <li>
-              <a href={url(`/labs/#${lab.data.id.toLowerCase()}`)}>
-                <span class="mono lab-modules__id">{lab.data.id}</span>
-                <span class="lab-modules__title">{lab.data.title.replace(/^Lab \d+ — /, '')}</span>
-                <span class="mono lab-modules__meta">{lab.data.status === 'building' ? 'building' : lab.data.difficulty}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
   <!-- ============================ CONTACT ============================ -->
   <section class="wrap section" aria-labelledby="contact-title">
     <div class="contact">
@@ -275,7 +243,7 @@ const now = [
       <h2 id="contact-title">Looking for an internship in network operations, system security or SOC work.</h2>
       <p class="contact__lede">
         If you're hiring, or you want to point out a mistake in a writeup, email is best. I'm happy
-        to explain how I worked through any of the notes or labs here.
+        to explain how I worked through any of the notes or projects here.
       </p>
       <div class="contact__actions">
         <a class="btn btn--primary" href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -598,61 +566,6 @@ const now = [
     transform: translateX(3px);
   }
 
-  /* ---------------- lab callout ---------------- */
-  .lab-callout {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    padding: clamp(1.5rem, 3vw, 2.4rem);
-  }
-
-  .lab-callout__lede {
-    color: var(--text-dim);
-    font-size: 0.94rem;
-    margin-block: 0.9rem 1.5rem;
-    max-width: 48ch;
-  }
-
-  .lab-modules {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .lab-modules a {
-    display: grid;
-    grid-template-columns: 4.5rem 1fr auto;
-    align-items: baseline;
-    gap: 0.8rem;
-    padding: 0.72rem 0.4rem;
-    border-bottom: 1px solid var(--line);
-    transition: background-color 0.16s ease, padding-left 0.16s ease;
-  }
-
-  .lab-modules li:first-child a {
-    border-top: 1px solid var(--line);
-  }
-
-  .lab-modules a:hover {
-    background: rgba(91, 227, 176, 0.045);
-    padding-left: 0.7rem;
-  }
-
-  .lab-modules__id {
-    font-size: 0.68rem;
-    color: var(--mint-deep);
-  }
-
-  .lab-modules__title {
-    font-size: 0.9rem;
-    color: var(--text);
-  }
-
-  .lab-modules__meta {
-    font-size: 0.66rem;
-    color: var(--text-faint);
-  }
-
   /* ---------------- contact ---------------- */
   .contact {
     position: relative;
@@ -724,9 +637,6 @@ const now = [
       display: none;
     }
 
-    .lab-callout {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: 640px) {
